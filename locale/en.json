@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mechanical design skill",
+    "description": "Ships the four-role adversarial mechanical/technical solution design flow as a global skill any agent can load in any session. Triggered by requests to design a technical solution, improve or design around an existing one, draft a technical disclosure, or red-team a design. Includes quick-draft and adversarial modes (quick draft by default), Scout/Architect/Judge subagent prompts, delivery contract D1-D7, the 8-section disclosure format, drafting rules (abstract <= 300 characters, one name per part, component lists and assembly relations), the layered architecture figure and workflow document requirements, plus Word delivery and the pat_check gate. The skill body is re-read from assets/ on every load, so editing SKILL.md takes effect immediately without reinstalling.",
+    "detail": "docs/DETAIL.md"
+  }
+}
