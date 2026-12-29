@@ -1,0 +1,4 @@
+interface:
+  display_name: "三维机械建模与装配检查"
+  short_description: "按真实结构建立三维模型，核查通道、连接、运动及 SolidWorks 交付包"
+  default_prompt: "使用 $mechanical-3d 建立三维模型并逐项验证真实连接和通道。"
