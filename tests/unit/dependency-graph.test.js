@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {propagateStale,assertNoStaleReleaseArtifacts} from '../../src/dependency-graph.js';
+const artifacts=[{id:'input',status:'current'},{id:'calc',dependsOn:['input'],status:'current'},{id:'cad',dependsOn:['calc'],status:'current'},{id:'fmea',dependsOn:['cad'],status:'current'},{id:'report',dependsOn:['fmea'],status:'current'},{id:'unrelated',status:'current'}];
+test('input change propagates stale downstream',()=>{const r=propagateStale(['input'],artifacts);assert.deepEqual(r.filter(x=>x.status==='stale').map(x=>x.id),['input','calc','cad','fmea','report']);});
+test('stale or missing required artifact blocks release',()=>{const r=propagateStale(['calc'],artifacts);assert.deepEqual(assertNoStaleReleaseArtifacts(r,['report','missing']),{allowed:false,staleOrMissing:['report','missing']});});
+test('rejects unknown dependency, changed ID and duplicate IDs',()=>{assert.throws(()=>propagateStale(['x'],[{id:'a',dependsOn:['nope']} ]));assert.throws(()=>propagateStale(['x'],[{id:'a'}]));assert.throws(()=>propagateStale([], [{id:'a'},{id:'a'}]));});

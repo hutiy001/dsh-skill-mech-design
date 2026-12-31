@@ -1,50 +1,18 @@
 {
   "name": "dsh-skill-mech-design",
-  "version": "1.0.0",
+  "version": "1.1.2",
   "type": "module",
-  "description": "机械方案设计师技能：把四角色对抗式机械/技术方案设计与交底书成稿流程做成全局技能，任何智能体可加载。",
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "dsh-skill",
-    "patent",
-    "mechanical-design",
-    "agent-skill"
-  ],
+  "description": "DSH 全局机械设计技能 V1.1.2",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/hutiy001/dsh-skill-mech-design.git"
-  },
-  "homepage": "https://github.com/hutiy001/dsh-skill-mech-design#readme",
-  "bugs": {
-    "url": "https://github.com/hutiy001/dsh-skill-mech-design/issues"
-  },
+  "repository": {"type":"git","url":"git+https://github.com/hutiy001/dsh-skill-mech-design.git"},
   "main": "index.js",
-  "exports": {
-    ".": "./index.js",
-    "./cordis.patch.yml": "./cordis.patch.yml",
-    "./icon": "./icon.svg",
-    "./locale/*.json": "./locale/*.json",
-    "./package.json": "./package.json"
-  },
-  "files": [
-    "index.js",
-    "cordis.patch.yml",
-    "icon.svg",
-    "locale",
-    "assets",
-    "docs",
-    "scripts",
-    "README.md"
-  ],
+  "exports": {".":"./index.js","./cordis.patch.yml":"./cordis.patch.yml","./icon":"./icon.svg","./locale/*.json":"./locale/*.json","./package.json":"./package.json"},
+  "files": ["index.js","cordis.patch.yml","icon.svg","locale","assets","docs","scripts","src","tests","README.md","CHANGELOG.md"],
+  "engines": {"node":">=20"},
   "scripts": {
-    "verify": "node scripts/verify-bundle.mjs ."
+    "verify":"node scripts/verify-bundle.mjs .",
+    "test":"node --test tests/unit/*.test.js tests/integration/*.test.js tests/regression/*.test.js",
+    "verify:architecture":"node scripts/verify-architecture.mjs ."
   },
-  "dsh": {
-    "displayName": "机械方案设计师技能",
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
-  }
+  "dsh":{"displayName":"机械方案设计师技能","bundle":{"patch":"./cordis.patch.yml"}}
 }
