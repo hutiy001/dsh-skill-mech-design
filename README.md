@@ -22,3 +22,6 @@ npm run verify:architecture
 ```
 
 快稿仍为默认；对抗模式最多三轮。Engineer 的计算、仿真、实测严格区分；Patent Analyst 不保证授权或FTO。自动化测试不替代目标DSH Host实机安装、工程试验和专利代理师复核。
+
+## 验证状态
+CI 中负路径测试采用平台无关的绝对路径，避免把 Windows 路径语义误判为 POSIX 相对路径。
