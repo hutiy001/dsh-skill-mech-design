@@ -8,7 +8,7 @@ description: 机械技术方案设计、工程整改、专利分析和技术交�
 默认快稿。明确要求找茬、独立审查、规避设计或高风险新设计时进入对抗模式：Scout→Architect→Engineer→Judge；专利任务增加Patent Analyst。最多3轮整改；同一缺陷连续两轮未解决即停止升级。
 ## 模块路由
 - 所有任务：core/workflow.md、core/state-machine.md、core/quality-gates.md、core/evidence-chain.md、core/defect-registry.md
-- 新设计/工程整改：core/design-input-baseline.md、core/change-impact.md、agents/engineer.md、engineering/safety.md、engineering/fmea.md
+- 新设计/工程整改：core/design-input-baseline.md、core/change-impact.md、src/dependency-graph.js、agents/engineer.md、engineering/safety.md、engineering/fmea.md
 - 专利检索/创新性/布局：agents/patent-analyst.md、patent/search-strategy.md、patent/feature-mapping.md、patent/inventive-step.md、patent/claim-strategy.md、patent/evidence-requirements.md；使用src/patent-matrix.js逐特征矩阵并由分析师复核
 - 工程详设：按需读取engineering/*.md
 - 交付：legacy/SKILL-v1.0.md与deliverables/*
