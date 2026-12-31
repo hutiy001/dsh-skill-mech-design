@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mapPatentFeatures,summarizePatentMatrix} from '../../src/patent-matrix.js';
+const features=[{id:'F1',text:'housing with guide rail'},{id:'F2',text:'replaceable sealed cartridge'},{id:'F3',text:'mechanical interlock'}];
+test('maps disclosures with exact source locators and separates categories',()=>{const m=mapPatentFeatures(features,[{id:'CN-X',disclosures:[{featureId:'F1',classification:'explicit',locator:'claim 1'},{featureId:'F2',classification:'uncertain',locator:'para 24',note:'unclear'}]}]);assert.deepEqual(summarizePatentMatrix(m)[0],{referenceId:'CN-X',explicit:['F1'],implicit:[],missing:['F3'],uncertain:['F2']});});
+test('non-missing disclosures require a locator',()=>assert.throws(()=>mapPatentFeatures(features,[{id:'CN-X',disclosures:[{featureId:'F1',classification:'explicit'}]}])));
+test('rejects invented classification and duplicate feature IDs',()=>{assert.throws(()=>mapPatentFeatures(features,[{id:'CN-X',disclosures:[{featureId:'F1',classification:'novel'}]}]));assert.throws(()=>mapPatentFeatures([{id:'F1',text:'a'},{id:'F1',text:'b'}],[]));});

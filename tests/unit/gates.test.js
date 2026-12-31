@@ -1,4 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {evaluateGate,canRelease} from '../../src/gates.js';
-test('required unknown check is pending',()=>assert.equal(evaluateGate({id:'G2',checks:[{id:'x',required:true,status:'pending'}]}).status,'pending'));
-test('blocking check fails',()=>assert.equal(evaluateGate({id:'G3',checks:[{id:'x',blocking:true,status:'pending'}]}).status,'fail'));
-test('release needs five gates',()=>assert.equal(canRelease(Array.from({length:5},(_,i)=>({id:'G'+(i+1),status:'pass'})),[],true),true));
+const gates=(g4='pass')=>['G1','G2','G3','G4','G5'].map(id=>({id,status:id==='G4'?g4:'pass'}));
+test('required unknown check remains pending',()=>assert.equal(evaluateGate({id:'G2',checks:[{id:'x',required:true,status:'pending'}]}).status,'pending'));
+test('empty checks cannot pass',()=>assert.equal(evaluateGate({id:'G2',checks:[]}).status,'pending'));
+test('blocking pending check fails gate',()=>assert.equal(evaluateGate({id:'G3',checks:[{id:'x',blocking:true,status:'pending'}]}).status,'fail'));
+test('required N/A needs a reason',()=>assert.equal(evaluateGate({id:'G4',checks:[{id:'x',required:true,status:'not_applicable'}]}).status,'fail'));
+test('duplicate and missing gates cannot release',()=>{assert.equal(canRelease([...gates().slice(0,4),{id:'G4',status:'pass'}],[],true),false);assert.equal(canRelease(gates().slice(1),[],true),false);});
+test('G1/G2/G3/G5 cannot be N/A',()=>{const x=gates();x[0].status='not_applicable';assert.equal(canRelease(x,[],true),false);});
+test('G4 N/A only when patent analysis is not required',()=>{assert.equal(canRelease(gates('not_applicable'),[],true),false);assert.equal(canRelease(gates('not_applicable'),[],true,{patentRequired:false}),true);});
+test('unverified high or critical defect blocks release',()=>{assert.equal(canRelease(gates(),[{severity:'high',status:'fixed'}],true),false);assert.equal(canRelease(gates(),[{severity:'critical',status:'verified'}],true),true);});
+test('stale baseline blocks release',()=>assert.equal(canRelease(gates(),[],false),false));
