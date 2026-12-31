@@ -1,107 +1,32 @@
-﻿// 机械方案设计师技能插件（Host half）
-// 把 SKILL.md 作为 ctx.skills 运行时技能注册，任何智能体/会话/预设都能在技能目录中发现并加载它。
-// 设计要点：
-//  - 技能正文从 assets/<name>/SKILL.md 读取（与 @deepseek-ai/dsh-skill-office 同一做法），
-//    每次加载都重读文件，改 SKILL.md 无需重启、无需改版本号；
-//  - resourceBase 指向 assets/<name>/，技能里引用的相对资源可据此解析；
-//  - 只依赖 Node 内置模块，无第三方依赖、无构建步骤、无网络访问。
-
-import { readFile } from 'node:fs/promises'
-import { isAbsolute, join, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-export const name = 'skill-mech-design'
-export const inject = ['skills']
-
-const SKILL_NAME = 'mech-design-solution'
-const DEFAULT_ASSET_ROOT = fileURLToPath(new URL('./assets/', import.meta.url))
-
-/** 解析 SKILL.md 的 YAML frontmatter，只取 description（支持单行与块标量）。 */
-function parseFrontmatter(raw, path) {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(raw)
-  if (m === undefined) throw new Error(`skill-mech-design: ${path} 缺少 YAML frontmatter`)
-  const lines = m[1].split(/\r?\n/)
-  const start = lines.findIndex((line) => /^description:/.test(line))
-  if (start < 0) throw new Error(`skill-mech-design: ${path} 缺少 description`)
-  const inline = lines[start].replace(/^description:\s*/, '').trim()
-  let description = inline
-  if (inline === '' || inline === '>-' || inline === '>' || inline === '|' || inline === '|-') {
-    const body = []
-    for (const line of lines.slice(start + 1)) {
-      if (!/^\s+\S/.test(line)) break
-      body.push(line.trim())
-    }
-    description = body.join('')
-  }
-  if (description.length === 0) throw new Error(`skill-mech-design: ${path} 的 description 为空`)
-  return { description, content: raw.slice(m[0].length).trim() }
+import { readFile } from 'node:fs/promises';
+import { isAbsolute, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+export const name='skill-mech-design'; export const inject=['skills'];
+const SKILL='mech-design-solution', PROVIDER='dsh-skill-mech-design';
+const DEFAULT_ROOT=fileURLToPath(new URL('./assets/',import.meta.url));
+export function parseFrontmatter(raw,path='<skill>'){
+ if(typeof raw!=='string') throw new TypeError('skill content must be a string');
+ const m=/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(raw);
+ if(!m) throw new Error(`${path} 缺少 YAML frontmatter`);
+ const lines=m[1].split(/\r?\n/u), i=lines.findIndex(x=>/^description\s*:/u.test(x));
+ if(i<0) throw new Error(`${path} 缺少 description`);
+ const v=lines[i].replace(/^description\s*:\s*/u,'').trim(); let description=v;
+ if(['','>','>-','|','|-'].includes(v)){const a=[];for(const line of lines.slice(i+1)){if(!line.trim()){if(a.length)a.push(' ');continue;}if(!/^\s+\S/u.test(line))break;a.push(line.trim());}description=a.join(' ').replace(/\s+/gu,' ').trim();}
+ else description=v.replace(/^(['"])(.*)\1$/u,'$2').trim();
+ if(!description) throw new Error(`${path} 的 description 为空`);
+ return {description,content:raw.slice(m[0].length).trim()};
 }
-
-function persistentReadFailure(error) {
-  const code = error instanceof Error && 'code' in error ? error.code : undefined
-  return code === 'ENOENT' || code === 'ENOTDIR'
-}
-
-export function apply(ctx, config = {}) {
-  const root = typeof config.assetRoot === 'string' && config.assetRoot !== '' ? config.assetRoot : DEFAULT_ASSET_ROOT
-  if (!isAbsolute(root)) throw new Error('skill-mech-design: assetRoot 必须是绝对路径')
-  const dir = join(root, SKILL_NAME)
-  const file = join(dir, 'SKILL.md')
-  let lastFailure = ''
-
-  async function readSkill(signal) {
-    let raw
-    try {
-      raw = await readFile(file, { encoding: 'utf8', signal })
-    } catch (error) {
-      if (signal?.aborted === true) throw error
-      const failure = String(error)
-      if (failure !== lastFailure) {
-        lastFailure = failure
-        ctx.logger.warn(`skill-mech-design: 技能不可用：${failure}`)
-      }
-      return { kind: 'failed', error, persistent: persistentReadFailure(error) }
-    }
-    try {
-      lastFailure = ''
-      return { kind: 'loaded', ...parseFrontmatter(raw, file) }
-    } catch (error) {
-      lastFailure = String(error)
-      ctx.logger.warn(`skill-mech-design: ${String(error)}`)
-      return { kind: 'failed', error, persistent: true }
-    }
-  }
-
-  ctx.skills.registerProvider((control) => ({
-    name: 'dsh-skill-mech-design',
-    async list(options) {
-      const read = await readSkill(options.signal)
-      if (read.kind === 'failed') return { candidates: [], complete: read.persistent }
-      return {
-        candidates: [
-          {
-            name: SKILL_NAME,
-            description: read.description,
-            invocation: { modelInvocable: true, userInvocable: true },
-            provider: 'dsh-skill-mech-design',
-            source: 'bundled',
-            rank: 600,
-            resourceBase: { kind: 'directory', path: dir.split(sep).join('/') },
-            locator: file,
-          },
-        ],
-        complete: true,
-      }
-    },
-    async get(candidate, options) {
-      const { rank: _rank, locator: _locator, ...summary } = candidate
-      const read = await readSkill(options.signal)
-      if (read.kind === 'failed') {
-        if (!read.persistent) throw read.error
-        control.invalidate()
-        return undefined
-      }
-      return { ...summary, content: read.content }
-    },
-  }))
+export function apply(ctx,config={}){
+ if(!ctx?.skills||typeof ctx.skills.registerProvider!=='function') throw new TypeError('ctx.skills.registerProvider 不可用');
+ const root0=typeof config.assetRoot==='string'&&config.assetRoot.trim()?config.assetRoot.trim():DEFAULT_ROOT;
+ if(!isAbsolute(root0)) throw new Error('assetRoot 必须是绝对路径');
+ const dir=join(resolve(root0),SKILL), file=join(dir,'SKILL.md'); let last='';
+ async function load(signal){if(signal?.aborted)throw signal.reason??new Error('aborted');let raw;
+  try{raw=await readFile(file,{encoding:'utf8',signal});}catch(error){if(signal?.aborted)throw error;const msg=String(error);if(msg!==last){last=msg;try{ctx.logger?.warn?.(`skill-mech-design: ${msg}`)}catch{}}return {failed:true,error,persistent:['ENOENT','ENOTDIR','EISDIR'].includes(error?.code)};}
+  try{const parsed=parseFrontmatter(raw,file);last='';return {failed:false,...parsed};}catch(error){const msg=String(error);if(msg!==last){last=msg;try{ctx.logger?.warn?.(msg)}catch{}}return {failed:true,error,persistent:true};}
+ }
+ ctx.skills.registerProvider((control={})=>({name:PROVIDER,
+  async list(options={}){const r=await load(options.signal);if(r.failed)return {candidates:[],complete:r.persistent};return {candidates:[{name:SKILL,description:r.description,invocation:{modelInvocable:true,userInvocable:true},provider:PROVIDER,source:'bundled',rank:600,resourceBase:{kind:'directory',path:dir.split(sep).join('/')},locator:file}],complete:true};},
+  async get(candidate={},options={}){if(candidate.name&&candidate.name!==SKILL)return undefined;const {rank:_r,locator:_l,...summary}=candidate;const r=await load(options.signal);if(r.failed){if(!r.persistent)throw r.error;try{control.invalidate?.()}catch{}return undefined;}return {...summary,name:SKILL,content:r.content};}
+ }));
 }

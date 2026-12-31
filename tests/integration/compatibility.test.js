@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {name,inject,apply} from '../../index.js';
+test('DSH identity and provider registration remain compatible',()=>{assert.equal(name,'skill-mech-design');assert.deepEqual(inject,['skills']);const a=[];apply({skills:{registerProvider:p=>a.push(p)},logger:{warn(){}}});assert.equal(a.length,1);});
+test('list/get preserve skill name and resourceBase',async()=>{const a=[];apply({skills:{registerProvider:p=>a.push(p)},logger:{warn(){}}});const p=a[0]({invalidate(){}}),l=await p.list({});assert.equal(l.candidates[0].name,'mech-design-solution');assert.equal(l.candidates[0].resourceBase.kind,'directory');const g=await p.get(l.candidates[0],{});assert.match(g.content,/V1.1/);});
+test('relative assetRoot rejected',()=>assert.throws(()=>apply({skills:{registerProvider(){}}},{assetRoot:'relative'})));

@@ -1,24 +1,12 @@
 {
   "name": "dsh-skill-mech-design",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "机械方案设计师技能：把四角色对抗式机械/技术方案设计与交底书成稿流程做成全局技能，任何智能体可加载。",
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "dsh-skill",
-    "patent",
-    "mechanical-design",
-    "agent-skill"
-  ],
+  "description": "DSH 全局机械设计技能 V1.1",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/hutiy001/dsh-skill-mech-design.git"
-  },
-  "homepage": "https://github.com/hutiy001/dsh-skill-mech-design#readme",
-  "bugs": {
-    "url": "https://github.com/hutiy001/dsh-skill-mech-design/issues"
   },
   "main": "index.js",
   "exports": {
@@ -36,10 +24,18 @@
     "assets",
     "docs",
     "scripts",
-    "README.md"
+    "src",
+    "tests",
+    "README.md",
+    "CHANGELOG.md"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "verify": "node scripts/verify-bundle.mjs ."
+    "verify": "node scripts/verify-bundle.mjs .",
+    "test": "node --test tests/**/*.test.js",
+    "verify:architecture": "node scripts/verify-architecture.mjs ."
   },
   "dsh": {
     "displayName": "机械方案设计师技能",
